@@ -1,57 +1,99 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## [0.6.1a10](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a10) (2026-12-05)
 
-## [0.4.0] - 2026-03-30
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a8...0.6.1a10)
 
-### Changed
-- **BREAKING**: Complete ground-up rewrite for Python 3.10+
-- **BREAKING**: New API with dataclasses and type hints
-- **BREAKING**: Policy system now uses `asyncio` instead of threading
-- **BREAKING**: `BasePolicy` is now an abstract base class
-- Renamed package to `difficult-dialogs` (PyPI naming convention)
+**Merged pull requests:**
 
-### Added
-- `@dataclass` decorators for `Statement`, `Premise`, `Argument`
-- Full type hints with mypy strict mode compliance
-- `SilentPolicy` for one-way presentations
-- Async dialog support with `run_async()` and `stream()`
-- Sync generator-based dialog with `run_sync()`
-- Support for both new (subdirectory) and legacy (flat) argument formats
-- Five Ws support: what, why, how, when, where explanations
-- Method chaining for premise/argument builders
-- `to_dict()` / `from_dict()` roundtrip serialization
-- GitHub Actions CI workflow
-- Comprehensive unit tests (58 tests)
+- Update dependency tornado to v6.6.1 \[SECURITY\] [\#49](https://github.com/TigreGotico/difficult_dialogs/pull/49) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency gitpython to v3.2.1 \[SECURITY\] [\#46](https://github.com/TigreGotico/difficult_dialogs/pull/46) ([renovate[bot]](https://github.com/apps/renovate))
 
-### Removed
-- Threading-based async model
-- Legacy `run_async()` / `stop()` / `submit_input()` pattern
-- Unused exception classes
-- Backwards compatibility with old API
+## [0.6.1a8](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a8) (2026-12-05)
 
-### Fixed
-- Type safety issues throughout codebase
-- Silent failures when loading invalid argument directories
-- Missing validation for premise names
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a7...0.6.1a8)
 
----
+**Merged pull requests:**
 
-## [0.3.0] - 2026-03-30
+- Update dependency starlette to v1.3.1 \[SECURITY\] [\#48](https://github.com/TigreGotico/difficult_dialogs/pull/48) ([renovate[bot]](https://github.com/apps/renovate))
 
-### Changed
-- Added `pyproject.toml` for modern Python packaging
-- Added type hints (partial)
-- Updated tests
+## [0.6.1a7](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a7) (2026-12-05)
 
----
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a6...0.6.1a7)
 
-## [0.2.0] - Original Release
+## [0.6.1a6](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a6) (2026-12-05)
 
-Initial alpha release with basic argumentation framework.
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a5...0.6.1a6)
 
-### Features
-- File-based argument definitions
-- Policy-based dialog control
-- Support statements and sources
-- Threading-based async dialog
+**Merged pull requests:**
+
+- Update dependency urllib3 to v2.8.0 \[SECURITY\] [\#50](https://github.com/TigreGotico/difficult_dialogs/pull/50) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency idna to v3.15 \[SECURITY\] [\#47](https://github.com/TigreGotico/difficult_dialogs/pull/47) ([renovate[bot]](https://github.com/apps/renovate))
+
+## [0.6.1a5](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a5) (2026-10-28)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a4...0.6.1a5)
+
+**Merged pull requests:**
+
+- ci: drop the install\_extras input that names an extra this package lacks [\#35](https://github.com/TigreGotico/difficult_dialogs/pull/35) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.1a4](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a4) (2026-09-28)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a3...0.6.1a4)
+
+**Merged pull requests:**
+
+- Update dependency pytest to v9.0.3 \[SECURITY\] [\#9](https://github.com/TigreGotico/difficult_dialogs/pull/9) ([renovate[bot]](https://github.com/apps/renovate))
+
+## [0.6.1a3](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a3) (2026-09-28)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a2...0.6.1a3)
+
+**Merged pull requests:**
+
+- chore: let Renovate rebase a pull request that is behind dev [\#31](https://github.com/TigreGotico/difficult_dialogs/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.1a2](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a2) (2026-09-28)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a1...0.6.1a2)
+
+**Merged pull requests:**
+
+- ci: delete the deprecated python-support.yml, which cannot start [\#29](https://github.com/TigreGotico/difficult_dialogs/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.1a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a1) (2026-09-26)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.0a2...0.6.1a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): raise the ovos-plugin-manager floor above the pkg\_resources import [\#26](https://github.com/TigreGotico/difficult_dialogs/pull/26) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.0a2](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.0a2) (2026-07-30)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.0a1...0.6.0a2)
+
+**Merged pull requests:**
+
+- docs: rewrite README in Simplified Technical English [\#21](https://github.com/TigreGotico/difficult_dialogs/pull/21) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.6.0a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.0a1) (2026-06-10)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.5.1a1...0.6.0a1)
+
+**Merged pull requests:**
+
+- feat: multiple-choice input and branching argument graphs [\#6](https://github.com/TigreGotico/difficult_dialogs/pull/6) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.5.1a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.5.1a1) (2026-03-31)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.5.0...0.5.1a1)
+
+## [0.5.0](https://github.com/TigreGotico/difficult_dialogs/tree/0.5.0) (2026-03-31)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/v0.5.0...0.5.0)
+
+
+
+\* *This Changelog was automatically generated by [github_changelog_generator](https://github.com/github-changelog-generator/github-changelog-generator)*
