@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.1a6](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a6) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a5...0.6.1a6)
+
+**Merged pull requests:**
+
+- Update dependency urllib3 to v2.8.0 \[SECURITY\] [\#50](https://github.com/TigreGotico/difficult_dialogs/pull/50) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency idna to v3.15 \[SECURITY\] [\#47](https://github.com/TigreGotico/difficult_dialogs/pull/47) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [0.6.1a5](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a5) (2026-10-28)
 
 [Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a4...0.6.1a5)
