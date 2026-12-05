@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.1a9](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a9) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a8...0.6.1a9)
+
+**Merged pull requests:**
+
+- Update dependency tornado to v6.6.1 \[SECURITY\] [\#49](https://github.com/TigreGotico/difficult_dialogs/pull/49) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency gitpython to v3.2.1 \[SECURITY\] [\#46](https://github.com/TigreGotico/difficult_dialogs/pull/46) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [0.6.1a8](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a8) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a7...0.6.1a8)
