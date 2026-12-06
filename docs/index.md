@@ -4,7 +4,7 @@ Structured argumentation framework for guided multi-turn dialogs. Premises are
 declared in plain text files; a pluggable policy engine drives the conversation
 by presenting statements, offering support when a user disagrees, and citing sources.
 
-Zero external runtime dependencies. Pure Python 3.10+.
+Zero external runtime dependencies. Pure Python 3.11+.
 
 ## Core concepts
 

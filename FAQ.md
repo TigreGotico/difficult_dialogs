@@ -9,7 +9,7 @@ A: A structured, file-based argumentation framework. Arguments are stored as pla
 A: No. The core library (`policy.py`, `premises.py`, `arguments.py`) has zero runtime dependencies. LLM features in `difficult_dialogs/llm/` are opt-in.
 
 **Q: What Python versions are supported?**
-A: Python 3.10+.
+A: Python 3.11+.
 
 ## Arguments
 
