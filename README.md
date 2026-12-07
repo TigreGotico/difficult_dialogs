@@ -5,7 +5,7 @@ difficult_dialogs is a structured argumentation framework. An LLM generates the 
 [![Tests](https://img.shields.io/badge/tests-701%20passed-brightgreen)]()
 [![Coverage](https://img.shields.io/badge/coverage-97%25-green)]()
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)]()
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue)]()
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue)]()
 
 ---
 
@@ -27,7 +27,7 @@ uv pip install "difficult-dialogs[server]"        # + FastAPI REST server
 uv pip install "difficult-dialogs[dev]"           # + pytest, ruff, mypy
 ```
 
-Python 3.10+. Requires `ovos-plugin-manager`, `ovos-solver-yes-no-plugin`, `ovos-solver-bm25-plugin`, and `rank-bm25` (all installed automatically).
+Python 3.11+. Requires `ovos-plugin-manager`, `ovos-solver-yes-no-plugin`, `ovos-solver-bm25-plugin`, and `rank-bm25` (all installed automatically).
 
 ---
 

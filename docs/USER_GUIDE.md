@@ -75,7 +75,7 @@ Difficult Dialogs is a framework for creating **portable, deterministic debate b
 
 ### Requirements
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 - Access to an OpenAI-compatible LLM server (for generation only)
   - Local: Llama.cpp, Ollama, vLLM
   - Cloud: OpenAI API, Anthropic, etc.
