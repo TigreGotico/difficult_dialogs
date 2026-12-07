@@ -7,6 +7,7 @@ from difficult_dialogs.yesno import (
     is_agreement,
     is_disagreement,
     set_solver,
+    list_solvers,
     _load_solver,
 )
 
@@ -211,49 +212,21 @@ def test_is_disagreement_default_true_on_ambiguous() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Integration — actual ovos-solver-yes-no-plugin (skipped if not loadable)
+# Integration — the installed plugin, loaded through the real entry points
 # ---------------------------------------------------------------------------
 
-def _real_solver_available() -> bool:
-    try:
-        from difficult_dialogs.yesno import _load_solver
-        _load_solver()
-        return True
-    except RuntimeError:
-        return False
+def test_integration_default_plugin_is_registered() -> None:
+    assert yesno_module._DEFAULT_PLUGIN in list_solvers()
 
 
-_skip_integration = pytest.mark.skipif(
-    not _real_solver_available(),
-    reason="ovos-solver-yes-no-plugin opm.agents.yesno entry-point not available",
-)
+def test_integration_load_solver_answers() -> None:
+    solver = _load_solver()
+    assert solver.match_yes_or_no("yes", "en") is True
+    assert solver.match_yes_or_no("no", "en") is False
+    assert solver.match_yes_or_no("hmm", "en") is None
 
 
-@_skip_integration
-def test_integration_yes() -> None:
-    yesno_module._solver = None
-    assert parse_yes_no("yes") is True
-
-
-@_skip_integration
-def test_integration_no() -> None:
-    yesno_module._solver = None
-    assert parse_yes_no("nope") is False
-
-
-@_skip_integration
-def test_integration_ambiguous() -> None:
-    yesno_module._solver = None
-    assert parse_yes_no("hmm") is None
-
-
-@_skip_integration
-def test_integration_agree_phrase() -> None:
+def test_integration_parse_yes_no_uses_installed_plugin() -> None:
     yesno_module._solver = None
     assert parse_yes_no("I agree") is True
-
-
-@_skip_integration
-def test_integration_disagree_phrase() -> None:
-    yesno_module._solver = None
     assert parse_yes_no("I disagree") is False

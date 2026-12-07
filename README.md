@@ -27,7 +27,7 @@ uv pip install "difficult-dialogs[server]"        # + FastAPI REST server
 uv pip install "difficult-dialogs[dev]"           # + pytest, ruff, mypy
 ```
 
-Python 3.11+. Requires `ovos-plugin-manager`, `ovos-solver-yes-no-plugin`, `ovos-solver-bm25-plugin`, and `rank-bm25` (all installed automatically).
+Python 3.11+. Requires `ovos-plugin-manager`, `ovos-yes-no-plugin`, `ovos-solver-bm25-plugin`, and `rank-bm25` (all installed automatically).
 
 ---
 

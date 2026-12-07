@@ -486,7 +486,7 @@ def cmd_solvers(args: argparse.Namespace) -> int:
 
     if not yesno and not choices:
         print("No solver plugins found.")
-        print("  Yes/no:  pip install ovos-solver-yes-no-plugin")
+        print("  Yes/no:  pip install ovos-yes-no-plugin")
         print("  Choice:  pip install ovos-solver-bm25-plugin")
         print("\nBuilt-in fallback solvers are active for both.")
         return 0
