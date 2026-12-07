@@ -177,7 +177,7 @@ Edit `app.py`:
 
 ### Dependencies
 
-- **streamlit** (1.32.0+) - Web framework
+- **streamlit** (1.66.1+) - Web framework
 - **difficult_dialogs** (parent package) - Core logic
 
 ### Architecture
