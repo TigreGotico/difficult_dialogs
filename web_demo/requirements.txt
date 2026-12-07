@@ -1,1 +1,3 @@
-streamlit==1.32.0
+# pillow below 13.0.0 has GHSA-5x8w-8jj5-q52h, and streamlit below 1.66.1 requires pillow<13.
+streamlit>=1.66.1
+pillow>=13.0.0
