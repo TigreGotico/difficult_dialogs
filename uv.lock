@@ -370,7 +370,7 @@ source = { editable = "." }
 dependencies = [
     { name = "ovos-plugin-manager" },
     { name = "ovos-solver-bm25-plugin" },
-    { name = "ovos-solver-yes-no-plugin" },
+    { name = "ovos-yes-no-plugin" },
     { name = "rank-bm25" },
 ]
 
@@ -410,7 +410,7 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0" },
     { name = "ovos-plugin-manager", specifier = ">=2.2.0" },
     { name = "ovos-solver-bm25-plugin" },
-    { name = "ovos-solver-yes-no-plugin" },
+    { name = "ovos-yes-no-plugin", specifier = ">=0.3.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.21" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0" },
@@ -504,18 +504,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/82/77/7b3966d0b9d1d31a36ddf1746926a11dface89a83409bf1483f0237aa758/idna-3.15.tar.gz", hash = "sha256:ca962446ea538f7092a95e057da437618e886f4d349216d2b1e294abfdb65fdc", size = 199245, upload-time = "2026-05-12T22:45:57.011Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d2/23/408243171aa9aaba178d3e2559159c24c1171a641aa83b67bdd3394ead8e/idna-3.15-py3-none-any.whl", hash = "sha256:048adeaf8c2d788c40fee287673ccaa74c24ffd8dcf09ffa555a2fbb59f10ac8", size = 72340, upload-time = "2026-05-12T22:45:55.733Z" },
-]
-
-[[package]]
-name = "importlib-metadata"
-version = "9.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "zipp" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/01/15bb152d77b21318514a96f43af312635eb2500c96b55398d020c93d86ea/importlib_metadata-9.0.0.tar.gz", hash = "sha256:a4f57ab599e6a2e3016d7595cfd72eb4661a5106e787a95bcc90c7105b831efc", size = 56405, upload-time = "2026-03-20T06:42:56.999Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/38/3d/2d244233ac4f76e38533cfcb2991c9eb4c7bf688ae0a036d30725b8faafe/importlib_metadata-9.0.0-py3-none-any.whl", hash = "sha256:2d21d1cc5a017bd0559e36150c21c830ab1dc304dedd1b7ea85d20f45ef3edd7", size = 27789, upload-time = "2026-03-20T06:42:55.665Z" },
 ]
 
 [[package]]
@@ -676,6 +664,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b9/eb/7697f60fbe7042ab4e88f4ee6af496b7f222fffb0a4e3593ef1f29f81652/librt-0.8.1-cp314-cp314t-win32.whl", hash = "sha256:738f08021b3142c2918c03692608baed43bc51144c29e35807682f8070ee2a3a", size = 51328, upload-time = "2026-02-17T16:12:45.148Z" },
     { url = "https://files.pythonhosted.org/packages/7c/72/34bf2eb7a15414a23e5e70ecb9440c1d3179f393d9349338a91e2781c0fb/librt-0.8.1-cp314-cp314t-win_amd64.whl", hash = "sha256:89815a22daf9c51884fb5dbe4f1ef65ee6a146e0b6a8df05f753e2e4a9359bf4", size = 58722, upload-time = "2026-02-17T16:12:46.85Z" },
     { url = "https://files.pythonhosted.org/packages/b2/c8/d148e041732d631fc76036f8b30fae4e77b027a1e95b7a84bb522481a940/librt-0.8.1-cp314-cp314t-win_arm64.whl", hash = "sha256:bf512a71a23504ed08103a13c941f763db13fb11177beb3d9244c98c29fb4a61", size = 48755, upload-time = "2026-02-17T16:12:47.943Z" },
+]
+
+[[package]]
+name = "linguatag"
+version = "2.0.2a1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/b6/f1e9964e3498e4451e6ea7e96b3ed0431d8f0d45205532079f527105a5ed/linguatag-2.0.2a1.tar.gz", hash = "sha256:4384400a4b5333f67da0088c88e304faf78322ff5ead8ab97e86dc349c32bd5a", size = 421968, upload-time = "2026-12-06T03:14:37.334Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b7/a9/6e5c2482da947c3252b75e18243ec9f516206157c1dff1b41b8d02946938/linguatag-2.0.2a1-py3-none-any.whl", hash = "sha256:e84fdd1a966de6f7aa74aab46274d0cc16e3e3402e91b69d2b24fb121be54342", size = 376169, upload-time = "2026-12-06T03:14:36.037Z" },
 ]
 
 [[package]]
@@ -951,24 +948,24 @@ wheels = [
 
 [[package]]
 name = "ovos-plugin-manager"
-version = "2.2.0"
+version = "2.12.5a1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "audioop-lts", marker = "python_full_version >= '3.13'" },
     { name = "combo-lock" },
-    { name = "importlib-metadata" },
-    { name = "langcodes" },
     { name = "ovos-bus-client" },
     { name = "ovos-config" },
+    { name = "ovos-spec-tools", extra = ["langcodes"] },
     { name = "ovos-utils" },
+    { name = "pydantic" },
     { name = "quebra-frases" },
     { name = "requests" },
     { name = "setuptools", marker = "python_full_version >= '3.12'" },
     { name = "standard-aifc", marker = "python_full_version >= '3.13'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/99/74/77a5a0aa3ffa33bba398a706a1b4a2703c612611daaccf771edd3d88a8a0/ovos_plugin_manager-2.2.0.tar.gz", hash = "sha256:abc6e9b3b5ff95508f7be147e37ecb49df2d972a23c587be0300276e91a2e556", size = 95007, upload-time = "2026-01-28T22:36:24.187Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/65/450b99d4b04dcac3340674a2618700d5a42523934012054e34f45a3c5813/ovos_plugin_manager-2.12.5a1.tar.gz", hash = "sha256:4c5e9b94f87dd7d44e967c998179aeaf8015ea19d9b59213268fae2b9a29fb88", size = 130330, upload-time = "2026-09-25T21:01:05.568Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/43/8dce20afd329681a7510f121284602a145d97eed42b2714ddbd533442f37/ovos_plugin_manager-2.2.0-py3-none-any.whl", hash = "sha256:c8432b0b1d34eb20da43d14b0936de54cde51b4ed85e88734d40f43846372e43", size = 127271, upload-time = "2026-01-28T22:36:22.628Z" },
+    { url = "https://files.pythonhosted.org/packages/82/1b/67bbb4a266bf69229759dde9ae45244506b6f482afa938c8986167473db1/ovos_plugin_manager-2.12.5a1-py3-none-any.whl", hash = "sha256:27314c87d351da0dc497f6013cfa2e7d98015ea00f4fa6df3fab0a6f5fb4003e", size = 168280, upload-time = "2026-09-25T21:01:04.044Z" },
 ]
 
 [[package]]
@@ -986,16 +983,20 @@ wheels = [
 ]
 
 [[package]]
-name = "ovos-solver-yes-no-plugin"
-version = "0.2.8"
+name = "ovos-spec-tools"
+version = "1.18.2a1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "langcodes" },
-    { name = "ovos-plugin-manager" },
+    { name = "linguatag" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f8/99/5245cc1a7c07094ef6cd61359e86783354b305bb7f252ae5fcf00a1e3ba4/ovos-solver-yes-no-plugin-0.2.8.tar.gz", hash = "sha256:ce1220eef90a58f8a26af0701659d5be8179d48d40c30e234cdf72f3322d04aa", size = 11723, upload-time = "2024-12-26T16:04:55.408Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/fd/592ee8399ffad866888e212ad94cb67d8b5b4ca6e41cd6bf5604169f03b4/ovos_spec_tools-1.18.2a1.tar.gz", hash = "sha256:b8667bc6917cd71f1c6cae10dd122a67cdf6ecb68f26ae919389815baf543dc0", size = 145410, upload-time = "2026-12-06T00:54:43.847Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/d4/9d177d80b6686ca9ad9cb28f97c331b512d33312b7ffc6feb0e786fd82f3/ovos_solver_yes_no_plugin-0.2.8-py3-none-any.whl", hash = "sha256:f0a906dc710bb2c768cdaed3bf79ae08d704799fa70f604a16e3722d4c7b5cc4", size = 14341, upload-time = "2024-12-26T16:04:53.303Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/6f/ce983bb7f1e2f28a6c39838736e667b804097b38de1f14d92b449cd9d925/ovos_spec_tools-1.18.2a1-py3-none-any.whl", hash = "sha256:4b80de794d7fc77db8f02d2c2603c8a41fa930871802cff15f5b7910b5409c87", size = 76590, upload-time = "2026-12-06T00:54:42.746Z" },
+]
+
+[package.optional-dependencies]
+langcodes = [
+    { name = "linguatag" },
 ]
 
 [[package]]
@@ -1017,6 +1018,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/4b/e0/e566ebf89ab13c69abdaed1bae60842521d83dc77c672045bc6610068deb/ovos_utils-0.8.5.tar.gz", hash = "sha256:bfb213cc5b8965c897e3b6da2a06aef4b023d9c8c55c1e1623699129dfbe3c67", size = 74922, upload-time = "2026-03-11T04:28:59.08Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e3/b2/8f82188e3f083e69fd03379975211ddd7beaef95019f9592572a3fcee39a/ovos_utils-0.8.5-py3-none-any.whl", hash = "sha256:daa383109004df0d858586616d7de2fea9e530f82bcbba7ae1d643d4f97b277b", size = 85232, upload-time = "2026-03-11T04:28:57.691Z" },
+]
+
+[[package]]
+name = "ovos-yes-no-plugin"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "langcodes" },
+    { name = "ovos-plugin-manager" },
+    { name = "ovos-utils" },
+    { name = "quebra-frases" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fc/7c/d115deed612b05d117ed6848e86dfeaf338440dd90e9bdc3082fb570b637/ovos_yes_no_plugin-0.3.0.tar.gz", hash = "sha256:f13f40b347fec4fca5ffd9c56bf564dcfa94c26b09545f3f3db0f720c8338c43", size = 18160, upload-time = "2026-04-08T21:17:16.1Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/58/3d/209cd9813b7b896112751624ecc0df2a29900ee64eb58c211cd98c856011/ovos_yes_no_plugin-0.3.0-py3-none-any.whl", hash = "sha256:36b2330b8c8fe55cc7f2770459b82acda0582542f164fa6eea75340aa0ff02b6", size = 18188, upload-time = "2026-04-08T21:17:14.946Z" },
 ]
 
 [[package]]
@@ -2305,13 +2321,4 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a5/8f/aea9c71cc92bf9b6cc0f7f70df8f0b420636b6c96ef4feee1e16f80f75dd/websockets-16.0-pp311-pypy311_pp73-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0298d07ee155e2e9fda5be8a9042200dd2e3bb0b8a38482156576f863a9d457c", size = 176968, upload-time = "2026-01-10T09:23:41.031Z" },
     { url = "https://files.pythonhosted.org/packages/9a/3f/f70e03f40ffc9a30d817eef7da1be72ee4956ba8d7255c399a01b135902a/websockets-16.0-pp311-pypy311_pp73-win_amd64.whl", hash = "sha256:a653aea902e0324b52f1613332ddf50b00c06fdaf7e92624fbf8c77c78fa5767", size = 178735, upload-time = "2026-01-10T09:23:42.259Z" },
     { url = "https://files.pythonhosted.org/packages/6f/28/258ebab549c2bf3e64d2b0217b973467394a9cea8c42f70418ca2c5d0d2e/websockets-16.0-py3-none-any.whl", hash = "sha256:1637db62fad1dc833276dded54215f2c7fa46912301a24bd94d45d46a011ceec", size = 171598, upload-time = "2026-01-10T09:23:45.395Z" },
-]
-
-[[package]]
-name = "zipp"
-version = "3.23.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e3/02/0f2892c661036d50ede074e376733dca2ae7c6eb617489437771209d4180/zipp-3.23.0.tar.gz", hash = "sha256:a07157588a12518c9d4034df3fbbee09c814741a33ff63c05fa29d26a2404166", size = 25547, upload-time = "2025-06-08T17:06:39.4Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2e/54/647ade08bf0db230bfea292f893923872fd20be6ac6f53b2b936ba839d75/zipp-3.23.0-py3-none-any.whl", hash = "sha256:071652d6115ed432f5ce1d34c336c0adfd6a884660d1e9712a256d3d3bd4b14e", size = 10276, upload-time = "2025-06-08T17:06:38.034Z" },
 ]

@@ -1,7 +1,7 @@
 """Shared pytest fixtures.
 
 Installs a lightweight mock yes/no solver for the entire test session so
-that tests never depend on ovos-solver-yes-no-plugin being loadable in
+that tests never depend on ovos-yes-no-plugin being loadable in
 the project venv. The mock returns True for "yes"/"agree", False for
 "no"/"disagree", and None for everything else — matching the real plugin
 behaviour for basic English inputs.

@@ -2,9 +2,9 @@
 
 Loads a yes/no solver via the ``opm.agents.yesno`` entry-point group.
 Requires ``ovos-plugin-manager`` and at least one yes/no solver plugin
-(e.g. ``ovos-solver-yes-no-plugin``).
+(e.g. ``ovos-yes-no-plugin``).
 
-Default plugin: ``ovos-solver-yes-no-plugin``
+Default plugin: ``ovos-yes-no-plugin``
 """
 from __future__ import annotations
 
@@ -15,9 +15,8 @@ from typing import Protocol, runtime_checkable
 logger = logging.getLogger(__name__)
 
 _DEFAULT_PLUGIN = "ovos-yes-no-plugin"
-# entry-point names tried first, in order; the dist ovos-solver-yes-no-plugin
-# registers "ovos-yes-no-plugin" but older releases used the dist name itself
-_PREFERRED_PLUGINS = ("ovos-yes-no-plugin", "ovos-solver-yes-no-plugin")
+# entry-point names tried after the requested one, in order
+_PREFERRED_PLUGINS = (_DEFAULT_PLUGIN,)
 _ENTRY_POINT_GROUPS = ("opm.agents.yesno",)
 
 
@@ -103,7 +102,7 @@ def _load_solver(plugin_name: str = _DEFAULT_PLUGIN) -> YesNoSolverProtocol:
 
     raise RuntimeError(
         f"No usable yes/no plugin found in {_ENTRY_POINT_GROUPS}. "
-        f"Install the default: pip install ovos-solver-yes-no-plugin. "
+        f"Install the default: pip install ovos-yes-no-plugin. "
         f"Available: {list(eps)}"
     )
 
@@ -143,7 +142,7 @@ def configure(yesno_plugin: str = _DEFAULT_PLUGIN) -> None:
     ``set_solver(None)`` to force a reload).
 
     Args:
-        yesno_plugin: Entry-point name, e.g. ``"ovos-solver-yes-no-plugin"``.
+        yesno_plugin: Entry-point name, e.g. ``"ovos-yes-no-plugin"``.
     """
     global _yesno_plugin, _solver
     _yesno_plugin = yesno_plugin
@@ -165,7 +164,7 @@ def list_solvers() -> dict[str, str]:
 
         from difficult_dialogs.yesno import list_solvers
         print(list_solvers())
-        # {'ovos-solver-yes-no-plugin': 'ovos_yes_no_solver:YesNoSolver'}
+        # {'ovos-yes-no-plugin': 'ovos_yes_no:HeuristicYesNoEngine'}
     """
     import importlib.metadata as _meta
 
