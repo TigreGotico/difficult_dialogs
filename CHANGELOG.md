@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.3a2](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a1...0.6.3a2)
+
+**Merged pull requests:**
+
+- fix: depend on the plugin that registers opm.agents.yesno [\#62](https://github.com/TigreGotico/difficult_dialogs/pull/62) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: the web demo requires streamlit 1.66.1 and pillow 13.0.0 [\#61](https://github.com/TigreGotico/difficult_dialogs/pull/61) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- Update dependency setuptools to v84 \[SECURITY\] [\#51](https://github.com/TigreGotico/difficult_dialogs/pull/51) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency certifi to v2026.10.18 \[SECURITY\] [\#45](https://github.com/TigreGotico/difficult_dialogs/pull/45) ([renovate[bot]](https://github.com/apps/renovate))
+- Update dependency anyio to v4.14.2 \[SECURITY\] [\#44](https://github.com/TigreGotico/difficult_dialogs/pull/44) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [0.6.3a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.2a1...0.6.3a1)
