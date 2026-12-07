@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.6.2a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.2a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a10...0.6.2a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): lock pillow 13.0.0 on Python 3.11 and later \(GHSA-5x8w-8jj5-q52h\) [\#57](https://github.com/TigreGotico/difficult_dialogs/pull/57) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.1a10](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a10) (2026-12-05)
 
-[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a8...0.6.1a10)
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a9...0.6.1a10)
+
+## [0.6.1a9](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.1a9) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a8...0.6.1a9)
 
 **Merged pull requests:**
 
