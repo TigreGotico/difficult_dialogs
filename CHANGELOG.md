@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.3a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.2a1...0.6.3a1)
+
+**Merged pull requests:**
+
+- fix: require Python 3.11 [\#58](https://github.com/TigreGotico/difficult_dialogs/pull/58) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.2a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.2a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.1a10...0.6.2a1)
