@@ -38,17 +38,15 @@ policy = KnowItAllPolicy(argument)
 print(policy.start())
 for turn in ["yes", "no", "yes"]:
     print(">", turn)
-    print(policy.respond(turn).strip())
+    print(policy.respond(turn).splitlines()[0])
 ```
 
 ```text
 Let's talk about exercise.
 > yes
 Regular exercise improves mood.
-Do you agree? (yes/no)
 > no
 A short walk is enough to start.
-Do you agree now? (yes/no)
 > yes
 Thank you for the talk.
 ```
