@@ -53,11 +53,37 @@ teacher -> Let me rephrase that more clearly.
 Notes:
 
 - `debater` treats a turn of more than 10 characters as a counter-argument and moves on. It treats a short turn as yes or no.
-- `debater` and `minimalist` never set `state.finished`. After the last statement, call `end()`.
+- **A dialog can have no end.** See [Policies that do not finish](#policies-that-do-not-finish).
 - `teacher` answers a turn with `?` with the next statement and does not mark it as spoken.
 - `multichoice` shows the choices of a premise. For a premise without choices, disagreement gives a support line or the next statement. It shows no sources and adds no question.
 - `maieutic` does not reset its state on a second `start()`. Make a new object.
 - Several policies pick a phrase at random.
+
+## Policies that do not finish
+
+A loop that waits for `state.finished` can run for ever. It depends on the policy and on the user:
+
+| Policy | It does not finish when the user |
+| :--- | :--- |
+| `debater`, `minimalist` | says anything: they never set `state.finished` |
+| `socratic` | always disagrees, or always gives unclear replies or questions |
+| `maieutic` | always disagrees |
+| `teacher` | always disagrees, or always asks a question with `?` |
+| `skeptic` | always gives unclear replies or questions |
+| `exploratory`, `adaptive` | always disagrees, and the premise has sources |
+
+Set a limit of turns in your loop, and call `end()` at the limit.
+
+## Pick a policy
+
+| Purpose | Policy |
+| :--- | :--- |
+| Persuade with support and sources | `knowitall` |
+| Present without a dialog | `silent` |
+| Practise critical thinking | `socratic`, `maieutic` |
+| Practise a debate | `debate`, `debater`, `skeptic` |
+| Discuss a controversial topic in a neutral tone | `exploratory`, `cooperative` |
+| Explain a topic | `teacher` |
 
 ## Constructor policies
 
@@ -70,12 +96,49 @@ Notes:
 
 ## Custom policy
 
-Subclass `BasePolicy` and write `handle_input`. These methods help:
+Subclass `BasePolicy` and write `handle_input`. It gets the user text and returns the reply. This policy waits for a confirmation before each statement:
+
+```python
+from difficult_dialogs import ArgumentBuilder
+from difficult_dialogs.policy import BasePolicy
+
+class ConfirmPolicy(BasePolicy):
+    def handle_input(self, user_input):
+        if user_input.strip().lower() not in ("yes", "y", "ok"):
+            return "Please confirm before we continue."
+        result = self._get_next_statement()
+        if result is None:
+            self.state.finished = True
+            return str(self.argument.conclusion)
+        premise, statement = result
+        return f"{statement} Continue?"
+
+argument = (
+    ArgumentBuilder("tea").intro("Tea?").conclusion("Bye.")
+    .premise("p").statement("Tea is warm.").done()
+    .build()
+)
+policy = ConfirmPolicy(argument)
+print(policy.start())
+for text in ["what?", "yes", "ok"]:
+    print(policy.respond(text))
+print(policy.state.finished)
+```
+
+```text
+Tea?
+Please confirm before we continue.
+Tea is warm. Continue?
+Bye.
+True
+```
+
+Set `state.finished` yourself, as in the example. No other code sets it, except `end()`. These methods help:
 
 | Method | Result |
 | :--- | :--- |
 | `_get_next_statement()` | `(premise, text)` or `None`, and marks it as spoken |
-| `_peek_next_statement()` | The same, without the mark |
+| `_peek_next_statement()` | A next statement, without the mark. It ignores the branches of the graph, so with `on_agree` or `on_disagree` it can differ from `_get_next_statement()` |
 | `_get_support()` | One unused support line, or `None` |
 | `_get_sources()` | The sources of the current premise |
 | `_check_five_w(text)` | An answer for a question word, or `None` |

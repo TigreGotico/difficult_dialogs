@@ -40,7 +40,7 @@ Bye. True (1, 1)
 1. Make a policy: `KnowItAllPolicy(argument)` or `get_policy(name, argument)`.
 2. Call `start()`. It returns the opening text. Make a new object for each dialog, because `maieutic`, `MultiArgumentPolicy` and `LLMEnhancedPolicy` do not reset fully.
 3. Call `respond(text)` for each user turn. It records the turn and returns the reply.
-4. Stop when `state.finished` is true. `debater` and `minimalist` never set it, so end their dialog with `end()`.
+4. Stop when `state.finished` is true, or after a limit of turns that you set. `debater` and `minimalist` never set it, and five other policies do not set it when the user always disagrees. See [Policies that do not finish](POLICIES.md#policies-that-do-not-finish). At the limit, call `end()`.
 
 `handle_input(text)` gives a reply without the transcript entries that `respond` adds. `end()` marks the dialog as finished and returns the conclusion.
 

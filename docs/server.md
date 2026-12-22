@@ -48,7 +48,40 @@ did serve --host 127.0.0.1 --port 8080
 | `GET`, `PUT /sessions/{id}/state` | Read or restore the state |
 | `DELETE /sessions/{id}` | Remove the session |
 | `GET /arguments?args_dir=` | List arguments below a folder |
-| `WebSocket /sessions/{id}/ws` | One text message for each turn |
+| `WebSocket /sessions/{id}/ws` | A dialog of [text messages](#websocket) |
+
+### WebSocket
+
+1. Create the session with `POST /sessions`, then connect. An unknown session closes the socket with code 1008.
+2. The server sends the intro first.
+3. Send each user turn as plain text. The server sends one reply for each turn.
+4. The server ends the connection after the reply with `finished` set to `true`.
+
+Each message from the server is JSON text with four fields:
+
+```python
+import json, sys
+sys.path.insert(0, "examples")
+from fastapi.testclient import TestClient
+from server import app
+
+client = TestClient(app)
+body = {"argument_path": "examples/i_think_therefore_i_am", "policy": "knowitall"}
+session = client.post("/sessions", json=body).json()["session_id"]
+with client.websocket_connect(f"/sessions/{session}/ws") as socket:
+    intro = json.loads(socket.receive_text())
+    socket.send_text("yes")
+    reply = json.loads(socket.receive_text())
+print(sorted(intro))
+print(intro["finished"], intro["progress_covered"], reply["progress_covered"])
+```
+
+```text
+['finished', 'progress_covered', 'progress_total', 'response']
+False 0 1
+```
+
+### Limits
 
 The server has no authentication and no session limit. It reads any server path that a client sends. Sessions stay in memory. Add these protections before you expose it.
 
