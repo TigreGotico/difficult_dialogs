@@ -1,241 +1,92 @@
-# Argument File Format
+# Argument format
+<!-- agent-hint
+covers: the directory layout and file types of an argument
+source: difficult_dialogs/arguments.py, difficult_dialogs/premises.py, difficult_dialogs/choices.py
+generated: no
+verify: python3 -c "import os,re,subprocess,sys;p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/argument-format.md').read(),re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
+see: builder.md
+-->
 
-An argument is a directory. The directory name becomes the argument's name
-(underscores replaced with spaces). All files are plain UTF-8 text.
+An argument is a directory of text files. The library reads and writes them with the encoding of the system locale. Use a UTF-8 locale for text outside ASCII. This page lists each file and how the library reads it.
 
-## Directory structure
+## Example
+
+```python
+import pathlib, tempfile
+from difficult_dialogs import Argument
+
+root = pathlib.Path(tempfile.mkdtemp()) / "tea_is_good"
+premise = root / "warmth"
+premise.mkdir(parents=True)
+(root / "intro.dialog").write_text("Let's talk about tea.\n")
+(root / "conclusion.conclusion").write_text("Enjoy your cup.\n")
+(premise / "warmth.premise").write_text("Tea warms you.\nTea is calm.\n")
+(premise / "warmth.why").write_text("The water is hot.\n")
+
+argument = Argument.from_directory(root)
+print(argument.name)
+print(argument.intro)
+print([s.text for s in argument.get_premise("warmth").statements])
+```
+
+```text
+tea is good
+Let's talk about tea.
+['Tea warms you.', 'Tea is calm.']
+```
+
+## Layout
 
 ```
 argument_name/
-├── intro.dialog              # Optional. Opening statement (all lines concatenated).
-├── conclusion.conclusion     # Optional. Closing statement.
-└── premise_name/             # One subdirectory per premise.
-    ├── premise_name.premise   # Required. Each non-empty line = one Statement.
-    ├── premise_name.support   # Optional. Comebacks when user disagrees.
-    ├── premise_name.source    # Optional. Citation URLs.
-    ├── premise_name.what      # Optional. Answer to "what?"
-    ├── premise_name.why       # Optional. Answer to "why?"
-    ├── premise_name.how       # Optional. Answer to "how?"
-    ├── premise_name.when      # Optional. Answer to "when?"
-    ├── premise_name.where     # Optional. Answer to "where?"
-    ├── premise_name.who       # Optional. Answer to "who?" (who is affected / who are the authorities)
-    ├── premise_name.choices   # Optional. Multiple-choice options (see below).
-    ├── premise_name.on_agree         # Optional. Name of the premise to jump to on agreement.
-    ├── premise_name.on_disagree      # Optional. Name of the premise to jump to on disagreement.
-    └── premise_name.translations.json  # Optional. Bulk i18n translations for all fields.
+├── intro.dialog              # opening text
+├── conclusion.conclusion     # closing text
+└── premise_name/             # one directory for each premise
+    ├── premise_name.premise  # statements, one per line
+    ├── premise_name.support  # replies to disagreement
+    ├── premise_name.source   # citations or URLs
+    ├── premise_name.what     # also .why .how .when .where .who
+    ├── premise_name.choices  # multiple-choice options
+    ├── premise_name.on_agree        # name of the next premise
+    ├── premise_name.on_disagree     # name of the next premise
+    └── premise_name.translations.json
 ```
 
-The subdirectory name is the premise identifier. All files inside must share
-that same stem (e.g. directory `moral_responsibility/` contains
-`moral_responsibility.premise`, `moral_responsibility.support`, etc.).
+- The argument name is the directory name, with a space for each underscore.
+- The premise name is the name of its directory.
+- The loader selects the field from the file extension. Give the files the directory name, as `save()` does.
+- `intro.dialog` and `conclusion.conclusion` are read as one text each.
+- In the other text files, each non-empty line is one entry.
+- A premise without a `.premise` line is not loaded.
 
-A premise is only loaded if it has at least one `.premise` file with content
-(`Premise.is_complete`: `premises.py`).
+**Premise order.** The loader takes the premise directories in the order that the file system returns. That order is not always alphabetical. To keep one order for agreement and disagreement, link each premise with both `on_agree` and `on_disagree`. Start the chain at the first premise in load order, or see the limit of `entry_point` in [Branches and graphs](GRAPHS.md).
 
-## File types
+## Questions about a premise
 
-### `.premise`
+The `what`, `why`, `how`, `when`, `where` and `who` files hold answers. Most policies answer with one of these lines when the user text contains the word. The match is on letters, not on whole words. For example, "show me" contains "how".
 
-Each non-empty line is loaded as a separate `Statement` via `Premise.add_statement()`.
+## Choices
 
-```
-climate change is caused by human activity
-global temperature has increased 1.1°C since pre-industrial times
-CO₂ concentration is at its highest in 800,000 years
-```
-
-### `.support`
-
-Comeback statements for when the user disagrees. Each line loaded via
-`Premise.add_support()`. Spoken by `KnowItAllPolicy` until exhausted.
-
-```
-97% of climate scientists agree on human causation
-the IPCC report summarises thousands of peer-reviewed studies
-```
-
-### `.source`
-
-Citation strings (URLs or free text). Each line loaded via `Premise.add_source()`.
-Shown as a last resort when support is exhausted.
-
-```
-https://www.ipcc.ch/report/ar6/wg1/
-https://climate.nasa.gov/evidence/
-```
-
-### `intro.dialog` / `conclusion.conclusion`
-
-All lines concatenated into a single string. Spoken at the start and end of
-the session via `BasePolicy.start()` and when `PolicyState.finished` is set.
-
-### `.what`, `.why`, `.how`, `.when`, `.where`, `.who`
-
-Lines loaded as contextual explanation fields (the "Five Ws + How").  Policies
-that implement `_check_five_w()` detect these keywords in the user's utterance
-and return a random matching line from the current premise.
-
-### `.choices`: Multiple-choice options
-
-One option per non-empty line. Used by `MultiChoicePolicy` to present a labelled
-menu to the user instead of (or in addition to) yes/no.
-
-Format: `LABEL) text [outcome_keyword] [-> next_premise_name]`
-
-- `LABEL)`: single alphanumeric identifier (auto-assigned A, B, C… if omitted).
-- `[outcome_keyword]`: optional `[agree]`, `[disagree]`, `[clarify]`, or `[skip]`.
-  Default outcomes by position: A=agree, B=agree, C=disagree, D=clarify.
-- `-> next_premise_name`: optional jump target; overrides `on_agree`/`on_disagree`
-  for this specific choice.
+`MultiChoicePolicy` uses the `.choices` file. Each line has this form: `LABEL) text [outcome] -> premise_name`.
 
 ```
 A) I agree completely -> economic_angle
-B) I agree with reservations
+B) I agree with doubts
 C) I disagree [disagree]
 D) I need more context [clarify]
 ```
 
-Loaded via `Premise.apply_file()` → `parse_choices_file()`: `choices.py:392`.
-Stored in `Premise.choices: list[ChoiceOption]`: `premises.py:46`.
+The outcomes are `agree`, `disagree`, `clarify` and `skip`. Without an outcome, the label sets it: A and B mean agree, C means disagree, D means clarify, E means skip. Other labels mean agree. A missing label gets the next letter. Lines that start with `#` are comments.
 
-Default outcomes when no `[outcome]` keyword is present, by positional label:
+## Translations
 
-| Label | Default outcome |
-|---|---|
-| A | agree |
-| B | agree |
-| C | disagree |
-| D | clarify |
-| E | skip |
-
-> **Note:** Both A and B default to "agree". If you intend a binary
-> agree/disagree split, add explicit outcome keywords:
-> `A) I agree [agree]` / `B) I disagree [disagree]`.
-
-### `.on_agree` / `.on_disagree`: Branching edges
-
-Single-line files containing the **name** of the premise to visit next when the
-user agrees or disagrees with this premise. If absent, the argument falls back to
-linear insertion-order traversal (backwards-compatible with existing arguments).
-
-```
-# human_causation.on_agree
-economic_impacts
-
-# human_causation.on_disagree
-scientific_consensus_explained
-```
-
-Together, `.on_agree`, `.on_disagree`, and `.choices` turn a flat argument into a
-**directed graph** (dialogue tree). The traversal is implemented in
-`Argument.next_premise()`: `arguments.py:113`.
-
-Resolution order inside `next_premise()`:
-1. Explicit `on_agree` / `on_disagree` file for the current premise.
-2. `ChoiceOption.next_premise` for the selected option outcome.
-3. Linear insertion-order fallback (backwards-compatible default).
-
-### `.translations.json`: bulk i18n translations
-
-A file named `<stem>.translations.json` inside a premise directory stores
-translated strings for all fields and languages in one file.
+A file named `<premise_name>.translations.json` holds text for more languages:
 
 ```json
-{
-  "es-ES": {
-    "statements": ["El cambio climático es causado por la actividad humana."],
-    "why":        ["Porque el CO₂ atrapa el calor en la atmósfera."]
-  },
-  "pt-BR": {
-    "statements": ["A mudança climática é causada pela atividade humana."]
-  }
-}
+{"es-ES": {"statements": ["El té calienta."], "why": ["El agua está caliente."]}}
 ```
 
-Keys are BCP-47 language codes. Field names match the file extensions without
-the dot (`statements`, `support`, `source`, `what`, `why`, `how`, `when`,
-`where`, `who`).
-
-Loaded via `Premise.apply_file()`: `premises.py:166`. Stored in
-`Premise.translations: dict[str, dict[str, list[str]]]`: `premises.py:45`.
-
-Retrieve translated statements with `Premise.get_statements(lang="es-ES")`:
-`premises.py:265`.
-
-Locale-specific flat files (`<stem>.es-ES.premise`) are also supported and
-follow the same storage path.
-
-### `entry_point`: non-linear start node
-
-To start the dialog at a premise other than the first one in insertion order,
-set `entry_point` in the argument. This is a Python-only field (not a file);
-set it via the builder or in Python before calling `policy.start()`.
-
-```python
-arg.entry_point = "economic_impacts"
-```
-
-`BasePolicy.start()` reads `argument.entry_point` and sets
-`state.current_premise` accordingly: `policy.py:130`.
-
-## Example: `i_think_therefore_i_am/`
-
-```
-i_think_therefore_i_am/
-├── intro.dialog
-├── conclusion.conclusion
-├── computers_process_information/
-│   ├── computers_process_information.premise
-│   ├── computers_process_information.source
-│   └── computers_process_information.support
-├── i_am_a_computer/
-│   ├── i_am_a_computer.premise
-│   ├── i_am_a_computer.source
-│   └── i_am_a_computer.support
-└── thinking_is_information_processing/
-    ├── thinking_is_information_processing.premise
-    ├── thinking_is_information_processing.source
-    └── thinking_is_information_processing.support
-```
-
-## Loading in Python
-
-```python
-from difficult_dialogs.arguments import Argument
-
-# Idiomatic: classmethod
-arg = Argument.from_directory("path/to/argument_name")
-
-# Equivalent instance method
-arg = Argument().load("path/to/argument_name")
-
-# arg.name        : "argument name" (underscores → spaces)
-# arg.intro       : opening string
-# arg.conclusion  : closing string
-# arg.premises    : list[Premise]
-```
-
-`Argument.load()` (`arguments.py:112`) iterates subdirectories and calls
-`Premise.apply_file()` (`premises.py:127`) for each file, dispatching by
-extension.
-
-## Saving
-
-```python
-arg.save("path/to/output_dir")   # writes full directory structure
-```
-
-`Argument.save()`: `arguments.py:198`.
-
-## Exporting
-
-```python
-from difficult_dialogs.export import export_to_json, export_to_markdown, export_to_sqlite
-
-export_to_json(arg, "argument.json")
-md = export_to_markdown(arg, "argument.md")   # human-readable review doc
-db = export_to_sqlite("arguments/", "library.db")
-```
+`Premise.get_statements("es-ES")` returns the `statements` list of that language. A file such as `warmth.es-ES.why` adds translated lines for one field. It stores them under the extension name. Thus `warmth.es-ES.premise` does not change the result of `get_statements`. The policies speak the default statements only. `save()` does not write translations.
 
 ---
-[Home](index.md) · [Policies →](POLICIES.md)
+[Home](index.md) · [Build and change arguments →](builder.md)

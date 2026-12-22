@@ -1,214 +1,76 @@
-# CLI Reference
+# Command line
+<!-- agent-hint
+covers: the did commands and their options
+source: difficult_dialogs/cli.py
+generated: no
+verify: python3 -c "import os,re,subprocess,sys;p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/cli.md').read(),re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
+see: library.md, server.md
+-->
 
-The `did` (or `difficult-dialogs`) command is the primary entry point.
+The package installs `did`, also named `difficult-dialogs`. Run `did <command> --help` for its options. The paths below are in a clone of the repository.
 
-`main()`: `difficult_dialogs/cli.py:624`
+## Example
 
----
+```bash
+d=$(mktemp -d)/tea
+mkdir -p $d/warmth
+echo "Tea?" > $d/intro.dialog
+echo "Bye." > $d/conclusion.conclusion
+echo "Tea is warm." > $d/warmth/warmth.premise
+did graph $d
+did score examples/i_think_therefore_i_am
+did stats examples/sample_arguments/science
+```
+
+```text
+graph TD
+    warmth["warmth\n(1 stmt)"]
+✅ i think therefore i am: 100%  [EXCELLENT]
+Arguments:    5
+Premises:     10
+Statements:   59
+Edges:        0 (explicit)
+Max depth:    2
+Branching:    0.0 edges/premise
+Choices:      0 premises with choices
+Languages:    0
+```
 
 ## Commands
 
-### `did debate`: run an interactive dialog
+| Command | Effect |
+| :--- | :--- |
+| `debate DIR` | Run a dialog. `quit`, `exit` or `q` ends it |
+| `new [-o DIR]` | Ask for the parts of an argument and save it |
+| `validate PATH [-v]` | Check each argument below a path. Exit 1 on a failure |
+| `score DIR` | One-line score. Exit 2 on a failure |
+| `list [PATH]` | List arguments. Default `./examples/sample_arguments` |
+| `stats PATH` | Count premises, statements, edges, choices and languages |
+| `graph DIR [-f mermaid\|dot\|json] [-o FILE]` | Print the premise graph |
+| `diff A B` | Compare two arguments. Exit 0 also when they differ |
+| `export DIR FILE [-f json\|sqlite\|db\|csv]` | Export a library. `--no-validation`, `--stats` |
+| `replay FILE` | Print a JSON transcript or a saved state |
+| `solvers` | List the solver plugins |
+| `generate TOPIC...` | Write arguments with an LLM. See [LLM features](llm.md) |
+| `serve [--host] [--port]` | Start the example server. See [server](server.md) |
 
-```
-did debate <argument-dir> [options]
-```
+## `debate` options
 
-Loads an argument directory, creates the named policy, and starts an interactive
-turn-by-turn session. Type `quit`, `exit`, or `q` to end early.
+| Option | Effect |
+| :--- | :--- |
+| `-p NAME` | Policy, default `knowitall`. All names in [Policies](POLICIES.md) except `multichoice` |
+| `--input-file FILE` | Take user turns from a file |
+| `--save-transcript FILE` | Write a Markdown transcript |
+| `--watch` | Report file changes |
 
-| Flag | Default | Description |
-|---|---|---|
-| `-p` / `--policy` | `knowitall` | Policy name (see table below). |
-| `--save-transcript FILE` | none | Write conversation to a Markdown file when the session ends. |
-| `--input-file FILE` | none | Read user turns from a file (one per line); useful for CI scripting. |
-| `--watch` | off | Reload the argument directory on any file change without restarting the session. Requires `watchdog`; falls back to 1-second polling if absent. |
+## Limits
 
-Policy names accepted by `--policy`: `knowitall`, `silent`, `socratic`, `debate`,
-`exploratory`, `maieutic`, `skeptic`, `teacher`, `debater`, `minimalist`, `adaptive`.
-
-`cmd_debate()`: `difficult_dialogs/cli.py:206`
-
----
-
-### `did replay`: replay a saved transcript
-
-```
-did replay <transcript.json>
-```
-
-Prints a saved JSON transcript to stdout. Accepts both a raw list of
-`{"role", "text"}` entries and a full state dict (as saved by
-`--save-transcript` or `export_transcript_to_json`).
-
-`cmd_replay()`: `difficult_dialogs/cli.py:376`
-
----
-
-### `did diff`: compare two argument directories
-
-```
-did diff <argument-a-dir> <argument-b-dir>
-```
-
-Shows added/removed premises and changed statements between two argument
-directories. Exits 0 if identical, 1 if differences exist.
-
-`cmd_diff()`: `difficult_dialogs/cli.py:415`, `Argument.diff()`: `difficult_dialogs/arguments.py:366`
+- `did new` saves the intro and the conclusion only. It does not save the premises. Use the files or the [builder](builder.md).
+- `did debate` prints the conclusion two times at the end.
+- When the lines of `--input-file` end before the dialog, `did` reads from the keyboard.
+- `replay` does not read the Markdown of `--save-transcript`. Give it the output of `export_transcript_to_json`.
+- `--watch` reads the files again, but the running dialog keeps the first version.
+- `validate` counts an excellent argument also as good and fair.
 
 ---
-
-### `did validate`: quality report
-
-```
-did validate <path> [-v]
-```
-
-Scans `<path>` recursively for argument directories (looks for `intro.dialog`)
-and prints a quality distribution. Exit code 1 if any argument fails.
-
-Add `-v` / `--verbose` to list failure reasons for each failed argument.
-
-`cmd_validate()`: `difficult_dialogs/cli.py:102`
-
----
-
-### `did score`: single-argument quality score
-
-```
-did score <argument-dir>
-```
-
-Prints a one-line score and label (`EXCELLENT` / `GOOD` / `FAIR` / `POOR`).
-Exit code 2 if the argument fails validation.
-
-`cmd_score()`: `difficult_dialogs/cli.py:344`
-
----
-
-### `did list`: browse a library
-
-```
-did list [path]
-```
-
-Walks `<path>` (default: `./examples/sample_arguments`) and lists all arguments
-grouped by top-level subdirectory category.
-
-`cmd_list()`: `difficult_dialogs/cli.py:496`
-
----
-
-### `did solvers`: list installed choice solver plugins
-
-```
-did solvers
-```
-
-Lists all entry points registered under `opm.solver.multiple_choice`.
-Exits 1 if none are installed and prints the install command for the default plugin.
-
-`cmd_solvers()`: `difficult_dialogs/cli.py:474`
-
----
-
-### `did new`: interactive argument wizard
-
-```
-did new [-o DIR]
-```
-
-Interactive prompt-driven wizard to create a new argument without an LLM.
-Saves the result to `<DIR>/<slugified-name>/`.
-
-`cmd_new()`: `difficult_dialogs/cli.py:568`
-
----
-
-### `did generate`: LLM-generate an argument
-
-```
-did generate <topic> [options]
-```
-
-Requires an OpenAI-compatible LLM server. Calls `ArgumentGenerator.generate()`
-and saves the result to `--output`.
-
-| Flag | Default | Description |
-|---|---|---|
-| `-s` / `--server` | `http://localhost:8000` | LLM server URL. |
-| `-m` / `--model` | `default` | Model name. |
-| `-o` / `--output` | `./generated_arguments` | Output directory. |
-| `--stance` | `pro` | `pro` or `con`. |
-| `-d` / `--depth` | `1` | Complexity (1 = simple, 3 = complex). |
-| `--no-sources` | off | Skip source URL generation. |
-| `--counter` | off | Include counterarguments in support. |
-| `-f` / `--force` | off | Overwrite existing arguments. |
-| `-v` / `--validate` | off | Print quality score after generation. |
-| `-t` / `--timeout` | `120.0` | Per-generation timeout (seconds). |
-
----
-
-### `did export`: export to JSON or SQLite
-
-```
-did export <input-dir> <output-file> [options]
-```
-
-Format is inferred from the output file extension (`.json` or `.db`/`.sqlite`)
-unless overridden with `-f`.
-
----
-
-### `did graph`: render premise graph
-
-```
-did graph <argument-dir> [--format mermaid|dot|json] [--output FILE]
-```
-
-Renders the premise graph of an argument. Default format is **Mermaid**
-(renders in GitHub, GitLab, Obsidian).
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--format` / `-f` | `mermaid` | Output format: `mermaid`, `dot` (Graphviz), or `json` |
-| `--output` / `-o` | stdout | Write to file instead of stdout |
-
-Examples:
-
-```bash
-did graph examples/sample_arguments/philosophy/free_will_exists
-did graph my_arg/ --format dot | dot -Tsvg > graph.svg
-did graph my_arg/ --format json --output graph.json
-```
-
----
-
-### `did stats`: structural statistics
-
-```
-did stats <path>
-```
-
-Prints structural metrics for a single argument or an entire library directory:
-premise count, statement count, explicit edge count, max graph depth, branching
-factor, choice count, and translation language count.
-
-```bash
-did stats examples/sample_arguments          # whole library
-did stats examples/sample_arguments/science  # one category
-```
-
----
-
-### `did serve`: start the REST API server
-
-```
-did serve [--host HOST] [--port PORT]
-```
-
-Starts the FastAPI server from `examples/server.py`. Requires `fastapi` and `uvicorn`.
-Default bind: `127.0.0.1:8080`.
-
----
-[← Choice solver](choice-solver.md) · [Home](index.md) · [Graphs →](GRAPHS.md)
+[← Branches and graphs](GRAPHS.md) · [Home](index.md) · [LLM features →](llm.md)
