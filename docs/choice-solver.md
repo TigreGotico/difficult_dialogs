@@ -1,105 +1,63 @@
-# Choice Solver (OPM Plugin)
+# Solvers
+<!-- agent-hint
+covers: how user text becomes yes, no or a choice
+source: difficult_dialogs/yesno.py, difficult_dialogs/choices.py
+generated: no
+verify: python3 -c "import os,re,subprocess,sys;p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/choice-solver.md').read(),re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
+see: POLICIES.md
+-->
 
-When a premise has a `.choices` file, user input must be matched to one of the
-labelled options. `parse_choice()` (`difficult_dialogs/choices.py:352`) does this matching.
+Policies use one solver for yes or no, and one solver for multiple choice. This page tells you how to change them.
 
----
-
-## Default offline solver
-
-With no plugin installed, matching is done entirely offline by `_DefaultChoiceSolver`:
-`difficult_dialogs/choices.py:119`. Resolution order:
-
-1. Exact label match (case-insensitive, e.g. `"A"`, `"b"`).
-2. Input starts with label followed by punctuation or space (e.g. `"a)"`, `"a."`).
-3. 1-based integer index (e.g. `"1"` selects option A).
-4. Case-insensitive prefix of the option text (≥ 3 characters).
-
-Returns `None` if no option matches. `MultiChoicePolicy` re-presents the menu on `None`.
-
----
-
-## OPM semantic solver (optional)
-
-Install `ovos-solver-bm25-plugin` to enable BM25-based semantic matching for
-free-text inputs that the offline matcher cannot resolve:
-
-```bash
-pip install ovos-solver-bm25-plugin
-```
-
-The plugin is discovered automatically at import time via the
-`opm.solver.multiple_choice` entry-point group. When installed, the offline
-matcher still runs first; the OPM solver is only called for inputs that produce
-no offline match.
-
-`_OPMChoiceSolverAdapter.match_choice()`: `difficult_dialogs/choices.py:202`
-
-### List installed solvers
-
-```bash
-did solvers
-```
-
-Or in Python:
+## Example
 
 ```python
-from difficult_dialogs.choices import list_solvers
-print(list_solvers())
-# {'ovos-choice-solver-bm25': 'ovos_bm25_solver.choices:BM25ChoiceSolver'}
+from difficult_dialogs import parse_choices_file, parse_choice, parse_yes_no, set_solver
+
+options = parse_choices_file("A) I agree\nB) I disagree [disagree]")
+print(parse_choice("2", options).label)
+
+class Spanish:
+    def match_yes_or_no(self, text, lang):
+        words = text.lower().split()
+        return True if "sí" in words else False if "no" in words else None
+
+set_solver(Spanish())
+print(parse_yes_no("sí", "es-ES"), parse_yes_no("quizás", "es-ES"))
 ```
 
-`list_solvers()`: `difficult_dialogs/choices.py:331`
+```text
+B
+True None
+```
+
+## Log messages
+
+The solver plugins print deprecation warnings to standard output. Set `OVOS_DEFAULT_LOG_LEVEL=ERROR` to hide them. The outputs in these docs have that setting.
+
+## Yes or no
+
+`parse_yes_no(text, lang)` returns `True`, `False` or `None`. It uses a plugin from the `opm.agents.yesno` entry-point group. The default is `ovos-yes-no-plugin`, which the package installs. Without a plugin, the call raises `RuntimeError`.
+
+- `set_solver(object)` takes an object with `match_yes_or_no(text, lang)`.
+- `configure("plugin-name")` selects a plugin.
+- `list_solvers()` returns the installed plugins.
+
+Give a policy the user language with `lang=`. The default is `en-US`. An unclear turn counts as agreement for some policies.
+
+## Multiple choice
+
+`parse_choice(text, options, lang)` tries these matches in order:
+
+1. The label.
+2. The label and then a space or punctuation.
+3. The number of the option, from 1.
+4. The start of the option text, with 3 characters or more.
+5. The `opm.solver.multiple_choice` plugin.
+
+The package installs `ovos-solver-bm25-plugin`, so step 5 is active. That plugin can return an option for text that matches none. For example, unrelated text can select an option.
+
+To change the matcher, use `difficult_dialogs.choices.set_solver(object)` or `configure_choice_solver("plugin-name")`. You can also give one policy its own matcher: `MultiChoicePolicy(argument, choice_solver=object)`. The object has `match_choice(text, options, lang)` and returns a `ChoiceOption` or `None`.
 
 ---
-
-## Changing the active solver
-
-### Select a different OPM plugin
-
-```python
-from difficult_dialogs.choices import configure
-
-configure("my-opm-reranker-plugin")   # entry-point name
-# Solver is reloaded on next parse_choice() call
-```
-
-`configure()`: `difficult_dialogs/choices.py:315`
-
-### Inject a custom solver at runtime
-
-```python
-from difficult_dialogs.choices import set_solver, ChoiceOption
-
-class MyChoiceSolver:
-    def match_choice(
-        self,
-        text: str,
-        options: list[ChoiceOption],
-        lang: str,
-    ) -> ChoiceOption | None:
-        # your matching logic
-        ...
-
-from difficult_dialogs.choices import set_solver
-set_solver(MyChoiceSolver())
-```
-
-`set_solver()`: `difficult_dialogs/choices.py:299`
-
-The solver must implement `ChoiceSolverProtocol`: `difficult_dialogs/choices.py:88`.
-
----
-
-## Passing a solver directly to MultiChoicePolicy
-
-```python
-from difficult_dialogs.policy import MultiChoicePolicy
-
-policy = MultiChoicePolicy(arg, choice_solver=MyChoiceSolver())
-```
-
-`MultiChoicePolicy.__init__()`: `difficult_dialogs/policy.py:1536`
-
----
-[← Builder](builder.md) · [Home](index.md) · [CLI →](cli.md)
+[← Policies](POLICIES.md) · [Home](index.md) · [Search, validate, export →](library.md)

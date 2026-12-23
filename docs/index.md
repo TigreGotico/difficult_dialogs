@@ -1,94 +1,76 @@
-# difficult_dialogs
+# difficult_dialogs documentation
+<!-- agent-hint
+covers: the reading order of the docs
+source: docs/
+generated: no
+verify: python3 -c "import os,re,subprocess,sys;p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/index.md').read(),re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
+see: ../README.md
+-->
 
-Structured argumentation framework for guided multi-turn dialogs. Premises are
-declared in plain text files; a pluggable policy engine drives the conversation
-by presenting statements, offering support when a user disagrees, and citing sources.
+difficult_dialogs holds a conversation around a fixed argument, so the claims come from the argument. The policies add fixed phrases and questions of their own.
 
-Zero external runtime dependencies. Pure Python 3.11+.
-
-## Core concepts
-
-| Class | Module | Role |
-|---|---|---|
-| `Statement` | `statements.py` | A sentence with an agreed/disagreed truth value. |
-| `Premise` | `premises.py` | A named claim backed by `Statement` objects. True iff all statements agreed. |
-| `Argument` | `arguments.py` | A collection of `Premise` objects with intro and conclusion. Loaded from a directory. |
-| `BasePolicy` | `policy.py` | Abstract base for dialog loops: presents statements, collects feedback, advances premises. |
-| `PolicyState` | `policy.py` | Serializable session state (spoken premises/statements, challenge count, finished flag). |
-
-`policy.py` ships 16 concrete policies, including `KnowItAllPolicy`, `SilentPolicy`,
-`SocraticPolicy`, `DebatePolicy`, `ExploratoryPolicy`, `MaieuticPolicy`, `SkepticPolicy`,
-`TeacherPolicy`, `DebaterPolicy`, `MinimalistPolicy`, `AdaptivePolicy`, and `MultiChoicePolicy`.
-See [POLICIES.md](POLICIES.md) for the full list.
-
-`AdaptivePolicy`: switches from an initial policy to a fallback after N consecutive disagreements.
-`MultiChoicePolicy`: presents labelled A/B/C menus when a premise has a `.choices` file.
-
-`ArgumentBuilder` / `PremiseBuilder` (`builder.py`): a fluent Python API for constructing
-arguments programmatically without touching the file format.
-
-`ChoiceSolverProtocol` (`choices.py`): a pluggable matcher for multiple-choice input, defaults
-to offline label/prefix matching, upgrades to BM25 if `ovos-solver-bm25-plugin` is installed.
-
-## File format
-
-Arguments are directories with one subdirectory per premise. See [argument-format.md](argument-format.md).
-
-```
-my_argument/
-├── intro.dialog              # Opening statement
-├── conclusion.conclusion     # Closing statement
-└── premise_name/
-    ├── premise_name.premise  # Core claims (one per line)
-    ├── premise_name.support  # Fallback comebacks (optional)
-    ├── premise_name.source   # Citation URLs (optional)
-    ├── premise_name.what     # Five-Ws explanations (optional)
-    ├── premise_name.why
-    ├── premise_name.how
-    ├── premise_name.when
-    ├── premise_name.where
-    └── premise_name.who
+```mermaid
+flowchart LR
+    A[Argument files or builder] --> B[Argument] --> C[Policy]
+    U[User turn] --> C --> R[Reply]
 ```
 
-## Quick start
+An LLM policy wrapper and a webhook policy can send other text. See [LLM features](llm.md) and [Policies](POLICIES.md).
+
+## Quickstart
+
+```bash
+uv pip install --prerelease=allow difficult-dialogs
+```
 
 ```python
-from difficult_dialogs.arguments import Argument
-from difficult_dialogs.policy import KnowItAllPolicy
+from difficult_dialogs import ArgumentBuilder, KnowItAllPolicy
 
-arg = Argument.from_directory("path/to/my_argument")
-policy = KnowItAllPolicy(arg)
+argument = (
+    ArgumentBuilder("exercise")
+    .intro("Let's talk about exercise.")
+    .conclusion("Thank you for the talk.")
+    .premise("mood")
+        .statement("Regular exercise improves mood.")
+        .support("A short walk is enough to start.")
+        .done()
+    .build()
+)
 
+policy = KnowItAllPolicy(argument)
 print(policy.start())
-
-gen = policy.run_sync()
-response = next(gen)
-while response:
-    print("BOT:", response)
-    try:
-        response = gen.send(input("USER: "))
-    except StopIteration:
-        break
+for turn in ["yes", "no", "yes"]:
+    print(">", turn)
+    print(policy.respond(turn).splitlines()[0])
 ```
 
-## Export
-
-```python
-from difficult_dialogs.export import export_to_json, export_to_markdown
-
-export_to_json(arg, "argument.json")
-md = export_to_markdown(arg)           # returns string; optionally writes file
-diff = arg.diff(updated_arg)           # {meta, added_premises, removed_premises, modified_premises}
+```text
+Let's talk about exercise.
+> yes
+Regular exercise improves mood.
+> no
+A short walk is enough to start.
+> yes
+Thank you for the talk.
 ```
 
-## Navigation
+Set `OVOS_DEFAULT_LOG_LEVEL=ERROR` to hide the deprecation warning of the solver plugin.
 
-- [argument-format.md](argument-format.md): full file format reference (`.premise`, `.choices`, `.on_agree`, `.translations.json`, …)
-- [POLICIES.md](POLICIES.md): policy reference (all built-in policies, plus custom policies)
-- [builder.md](builder.md): Python API: `ArgumentBuilder`, `Argument.from_directory()`, `validate_argument()`
-- [choice-solver.md](choice-solver.md): OPM choice solver, offline matcher, `set_solver()`
-- [cli.md](cli.md): CLI reference (`did graph`, `did stats`, `did debate`, `did diff`, …)
-- [GRAPHS.md](GRAPHS.md): Mermaid premise graphs for all sample arguments
-- [USER_GUIDE.md](USER_GUIDE.md): end-user manual
-- [USER_STORIES.md](USER_STORIES.md): developer-perspective use cases with API paths
-- [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md): developer and integration guide
+## Pages
+
+| Page | What you get there |
+| :--- | :--- |
+| [Argument format](argument-format.md) | The files that make an argument |
+| [Build and change arguments](builder.md) | The Python builder, save, diff and merge |
+| [Sessions](sessions.md) | The dialog loop, saved state and transcripts |
+| [Policies](POLICIES.md) | The reply rules of each policy, and custom policies |
+| [Solvers](choice-solver.md) | How user text becomes yes, no or a choice |
+| [Search, validate, export](library.md) | A library of arguments, quality checks and export formats |
+| [Branches and graphs](GRAPHS.md) | Branches between premises, and graph output |
+| [Command line](cli.md) | Each `did` command |
+| [LLM features](llm.md) | Argument generation and reply rephrasing |
+| [REST server and web demos](server.md) | The applications in `examples/` and `web_demo/` |
+
+## Good and bad fits
+
+The library fits guided conversations with approved content: a debate tutor, patient education, support answers, or an offline device. It does not fit open conversation, live information, or creative writing.
