@@ -3,7 +3,7 @@
 covers: argument generation and reply rephrasing with an LLM server
 source: difficult_dialogs/llm/, difficult_dialogs/policy.py:LLMEnhancedPolicy
 generated: no
-verify: python3 -c "import os,re,subprocess,sys;p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/llm.md').read(),re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
+verify: python3 -c "import ast,os,re,subprocess,sys;t=open('docs/llm.md').read();[exec(compile(ast.Module([n for n in ast.parse(c).body if isinstance(n,(ast.Import,ast.ImportFrom))],[]),'llm.md','exec')) for c in re.findall(r'\x60{3}python\n(.*?)\x60{3}',t,re.S)];p=re.findall(r'\x60{3}(python|bash)\n((?:(?!\x60{3}).)*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',t,re.S);e=dict(os.environ,OVOS_DEFAULT_LOG_LEVEL='ERROR');sys.exit(not p or any(subprocess.run([sys.executable if l=='python' else 'bash','-c',c],capture_output=True,text=True,env=e).stdout!=o for l,c,o in p))"
 see: cli.md
 -->
 

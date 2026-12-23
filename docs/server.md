@@ -52,7 +52,7 @@ did serve --host 127.0.0.1 --port 8080
 
 ### WebSocket
 
-1. Create the session with `POST /sessions`, then connect. An unknown session closes the socket with code 1008.
+1. Create the session with `POST /sessions`, then connect. For an unknown session, the server refuses the connection with HTTP 403.
 2. The server sends the intro first.
 3. Send each user turn as plain text. The server sends one reply for each turn.
 4. The server ends the connection after the reply with `finished` set to `true`.
