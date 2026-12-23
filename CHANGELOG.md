@@ -1,8 +1,32 @@
 # Changelog
 
+## [0.6.5a2](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.5a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.5a1...0.6.5a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#69](https://github.com/TigreGotico/difficult_dialogs/pull/69) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.5a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.5a1) (2026-12-07)
 
-[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a1...0.6.5a1)
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.4a1...0.6.5a1)
+
+## [0.6.4a1](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.4a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a4...0.6.4a1)
+
+## [0.6.3a4](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a4) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a3...0.6.3a4)
+
+## [0.6.3a3](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a3) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a2...0.6.3a3)
+
+## [0.6.3a2](https://github.com/TigreGotico/difficult_dialogs/tree/0.6.3a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/difficult_dialogs/compare/0.6.3a1...0.6.3a2)
 
 **Merged pull requests:**
 
