@@ -186,3 +186,6 @@ ROADMAP.md
 *,cover
 .generation_checkpoint.json
 generation_log.txt
+
+# uv.lock is not tracked: installs resolve dependencies from pyproject.toml.
+uv.lock
